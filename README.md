@@ -1,24 +1,30 @@
 # Aerial Vessel Image Classification
 
-An end-to-end deep learning project covering the full ML pipeline -- from manually building a custom dataset to training and evaluating 13 model configurations for classifying aerial images by vessel presence and size.
+Portfolio project demonstrating end-to-end machine learning development for maritime image understanding: from dataset creation and model design to evaluation and deployment-ready inference.
 
-## Live Demo
+## Executive Summary
 
-Try the model on Hugging Face Spaces: [Aerial Vessel Classifier](https://huggingface.co/spaces/antonisbast/aerial-vessel-classifier)
+This project classifies aerial/satellite maritime images into three categories:
 
-## The Problem
+- `big_ships`
+- `small_ships`
+- `no_ships`
 
-Identifying and classifying vessels in aerial and satellite imagery is relevant to maritime surveillance, port traffic monitoring, and environmental protection. This project tackles a simplified version of the task: given an aerial image, classify it into one of three categories:
+Using a small, manually curated dataset and a structured model comparison pipeline (13 total experiments), the best model (**MobileNetV2**) achieved **93.5% test accuracy**.
 
-| Class | Description |
-|-------|-------------|
-| **big_ships** | Cargo ships, tankers, container ships |
-| **small_ships** | Boats, yachts, fishing vessels |
-| **no_ships** | Ocean, coastline, or maritime scenes without vessels |
+## Why This Project Matters
 
-## Building the Dataset
+Ship detection and classification from overhead imagery is relevant to:
 
-Rather than using an existing benchmark, I built the dataset from scratch -- manually collecting aerial vessel images from Google Images, verifying each one, and labeling them into the three classes. The final dataset is intentionally small (706 images), which made the modeling challenge more interesting: how well can deep learning perform with limited data?
+- Maritime traffic monitoring
+- Port and logistics intelligence
+- Environmental and coastline surveillance
+
+This work focuses on a practical constraint common in real teams: achieving strong performance with limited labeled data.
+
+## Dataset
+
+I built the dataset manually (collection + verification + labeling) and split it into:
 
 | Split | Samples |
 |-------|---------|
@@ -26,21 +32,25 @@ Rather than using an existing benchmark, I built the dataset from scratch -- man
 | Validation | 140 |
 | Test | 138 |
 
-The dataset is available on [Google Drive](https://drive.google.com/drive/folders/1QwB7e2NYvRGtCTXpOmj_nZx__fbJZjpO?usp=sharing).
+**Total:** 706 images
 
-## Approach
+> Note: The dataset is not distributed in this repository. The notebook documents expected class structure and loading workflow so the experiment can be reproduced with equivalent data.
 
-I systematically compared four strategies, starting simple and building up:
+## Methodology
 
-1. **Custom CNNs** -- 4 architectures with varying depth, kernel sizes, regularization (Dropout, BatchNorm), and hyperparameters to understand what works on this small dataset
-2. **Transfer Learning** -- Fine-tuning 5 pretrained models (VGG16, VGG19, EfficientNetB0, MobileNetV2, ResNet50) with frozen ImageNet weights
-3. **Data Augmentation + Custom CNN** -- Applying augmentation (rotation, flips, brightness, zoom) to the best custom architecture to combat overfitting
-4. **Data Augmentation + Transfer Learning** -- Combining augmentation with the top transfer learning models
+I compared four modeling strategies:
+
+1. **Custom CNNs** (4 architectures with different depth, regularization, and hyperparameters)
+2. **Transfer Learning** (VGG16, VGG19, EfficientNetB0, MobileNetV2, ResNet50)
+3. **Custom CNN + Data Augmentation**
+4. **Transfer Learning + Data Augmentation**
+
+Evaluation was done on a held-out test split, with consistent preprocessing and experiment tracking in the notebook.
 
 ## Results
 
 | Model | Test Accuracy |
-|-------|--------------|
+|-------|---------------|
 | MobileNetV2 | **93.5%** |
 | MobileNetV2 + Augmentation | 92.8% |
 | VGG16 | 91.3% |
@@ -55,35 +65,46 @@ I systematically compared four strategies, starting simple and building up:
 | ResNet50 | 38.4% |
 | EfficientNetB0 | 34.1% |
 
-**Best model: MobileNetV2** at 93.5% test accuracy.
+### Key Findings
 
-## Key Takeaways
+- Transfer learning outperformed custom CNNs on limited data
+- Model complexity did not guarantee better generalization
+- Data augmentation reduced overfitting but did not always improve test accuracy
 
-- **Transfer learning was the clear winner** -- pretrained models significantly outperformed custom CNNs, even on just 428 training images
-- **Simpler architectures beat deeper ones** -- MobileNetV2 and VGG dominated, while ResNet50 and EfficientNetB0 essentially failed (~33%, near random). With limited data, the complex feature hierarchies in deeper networks become a liability rather than an advantage
-- **Data augmentation helped regularization, not accuracy** -- augmentation reduced the gap between training and validation accuracy (less overfitting) but didn't consistently boost test performance when the base models already generalized well
-- **Dataset size matters more than model complexity** -- the biggest lesson from this project is that a carefully curated small dataset paired with the right pretrained model can deliver strong results without massive compute
+## Tech Stack
 
-## Setup
+- Python
+- TensorFlow / Keras
+- NumPy, Matplotlib, Seaborn
+- scikit-learn
+- Google Colab
+
+## Reproducibility
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-The notebook is designed to run in **Google Colab**. Mount your Google Drive and update the dataset paths as needed.
+Run the notebook:
+
+- Open [Bastoulis_Antonis_AIDL02.ipynb](Bastoulis_Antonis_AIDL02.ipynb)
+- Configure dataset paths for your environment
+- Execute cells in order to reproduce training and evaluation
+
+Recommended reproducibility controls:
+
+- Set fixed random seeds
+- Keep stratified splits constant
+- Save best checkpoints by validation performance
 
 ## Project Structure
 
-```
+```text
 .
-├── Bastoulis_Antonis_AIDL02.ipynb   # Full experiment notebook
-├── requirements.txt                  # Python dependencies
+├── Bastoulis_Antonis_AIDL02.ipynb   # Full pipeline: data loading, training, evaluation
+├── requirements.txt                 # Dependencies
 └── README.md
 ```
 
-## Tech Stack
-
-- TensorFlow / Keras
-- NumPy, Matplotlib, Seaborn
-- scikit-learn
-- Google Colab
